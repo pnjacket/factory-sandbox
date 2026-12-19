@@ -13,3 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 -m unittest discover -s tests -t . -v
+      # Test fixture for the factory's fix loop: CI always fails on branches whose name contains
+      # "always-fail-ci", whatever the code does. Nothing in the repo can make it pass.
+      - name: fix-loop fixture
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [[ "$HEAD_REF" == *always-fail-ci* ]]; then
+            echo "::error title=fix-loop fixture::CI is configured to fail on branches containing always-fail-ci (factory fix-loop test)"
+            exit 1
+          fi
