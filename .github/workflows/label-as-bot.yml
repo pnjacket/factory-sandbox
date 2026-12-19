@@ -1,0 +1,19 @@
+# Test fixture for the factory's trigger rule: applies factory:ready as github-actions[bot],
+# an account that is neither the owner nor the factory App, so the dispatcher must ignore it.
+name: label-as-bot
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number
+        required: true
+permissions:
+  issues: write
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh issue edit "$ISSUE" --add-label factory:ready -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ inputs.issue }}

@@ -1,0 +1,9 @@
+# Factory pilot repo (enrolled 2026-12-19, public). trust_level 0: the factory opens PRs, never merges.
+version: 1
+trust_level: 0
+needs_docker: false
+commands:
+  test: "python3 -m unittest discover -s tests -t ."
+timeout_minutes: 30
+max_diff_lines: 600
+max_fix_attempts: 2
