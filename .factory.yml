@@ -11,3 +11,6 @@ low_risk_paths:            # set at the owner's direction, 2026-12-19 (the spec'
   - "docs/**"
   - "**/*.md"
   - "**/*.test.*"
+deploy:                    # Phase 8: Flux deploys main to the staging namespace
+  staging: true
+  path: deploy/staging

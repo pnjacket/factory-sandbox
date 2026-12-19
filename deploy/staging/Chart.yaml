@@ -1,0 +1,5 @@
+apiVersion: v2
+name: factory-sandbox
+description: The factory pilot's staging service.
+type: application
+version: 0.1.0
