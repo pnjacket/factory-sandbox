@@ -13,11 +13,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: build and push ghcr.io/${{ github.repository }}:${{ github.sha }}
+      - name: build and push ghcr.io/${{ github.repository }}-staging:${{ github.sha }}
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          IMAGE: ghcr.io/${{ github.repository }}-staging:${{ github.sha }}
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker build --build-arg APP_VERSION="${GITHUB_SHA::12}" -t "$IMAGE" .
+          docker build --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" --build-arg APP_VERSION="${GITHUB_SHA::12}" -t "$IMAGE" .
           docker push "$IMAGE"

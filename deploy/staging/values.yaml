@@ -1,4 +1,4 @@
 image:
-  repository: ghcr.io/pnjacket/factory-sandbox
+  repository: ghcr.io/pnjacket/factory-sandbox-staging
   tag: ""          # set by the factory to the deployed commit SHA
 replicas: 1
