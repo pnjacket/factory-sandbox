@@ -4,7 +4,7 @@ from greet import greet
 
 
 class GreetTest(unittest.TestCase):
-    def test_greet(self):
+    def test_greet(self) -> None:
         self.assertEqual(greet("factory"), "Hello, factory!")
 
 
