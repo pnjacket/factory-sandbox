@@ -1,4 +1,4 @@
-# Factory pilot repo (enrolled 2026-12-19, public). trust_level 0: the factory opens PRs, never merges.
+# Factory pilot repo (enrolled 2026-12-19, public). trust_level 1 (set by the owner): auto-merge only changes confined to low_risk_paths.
 version: 1
 trust_level: 1
 needs_docker: false
@@ -7,3 +7,7 @@ commands:
 timeout_minutes: 30
 max_diff_lines: 600
 max_fix_attempts: 2
+low_risk_paths:            # set at the owner's direction, 2026-12-19 (the spec's example)
+  - "docs/**"
+  - "**/*.md"
+  - "**/*.test.*"
