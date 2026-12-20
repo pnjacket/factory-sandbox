@@ -25,7 +25,7 @@ class ServerTest(unittest.TestCase):
     def test_root_greets(self):
         status, body = self.get("/")
         self.assertEqual(status, 200)
-        self.assertIn("Hello, staging!", body)
+        self.assertIn("Welcome, staging!", body)
 
     def test_healthz(self):
         self.assertEqual(self.get("/healthz"), (200, "ok\n"))

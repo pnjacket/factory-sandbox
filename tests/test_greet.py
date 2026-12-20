@@ -5,7 +5,7 @@ from greet import greet
 
 class GreetTest(unittest.TestCase):
     def test_greet(self):
-        self.assertEqual(greet("factory"), "Hello, factory!")
+        self.assertEqual(greet("factory"), "Welcome, factory!")
 
 
 if __name__ == "__main__":

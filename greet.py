@@ -1,2 +1,7 @@
 def greet(name: str) -> str:
-    return f"Hello, {name}!"
+    """Greet someone by name, in the wording from marketing's Q1 brief.
+
+    >>> greet("Ada")
+    'Welcome, Ada!'
+    """
+    return f"Welcome, {name}!"

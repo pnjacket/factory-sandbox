@@ -15,7 +15,7 @@ print(greet("Ada"))
 Output:
 
 ```
-Hello, Ada!
+Welcome, Ada!
 ```
 
 ## Staging
