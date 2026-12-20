@@ -21,3 +21,5 @@ Hello, Ada!
 ## Staging
 
 Every change merged to `main` is deployed to the factory staging namespace. `GET /readme` on the staging service returns this README.
+
+Staging fetches this repo with a one-hour, read-only GitHub App token that the factory renews.
