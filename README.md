@@ -18,6 +18,20 @@ Output:
 Hello, Ada!
 ```
 
+To say goodbye:
+
+```python
+from greet import farewell
+
+print(farewell("Ada"))
+```
+
+Output:
+
+```
+See you later, Ada!
+```
+
 ## Staging
 
 Every change merged to `main` is deployed to the factory staging namespace. `GET /readme` on the staging service returns this README.
