@@ -14,3 +14,7 @@ low_risk_paths:            # set at the owner's direction, 2026-12-19 (the spec'
 deploy:                    # Phase 8: Flux deploys main to the staging namespace
   staging: true
   path: deploy/staging
+sessions:                  # interactive sessions (factory docs/design-sessions.md), enabled 2026-12-20 for S1
+  enabled: true
+  template: feature
+  turn_minutes: 60
