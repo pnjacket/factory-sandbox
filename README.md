@@ -1,6 +1,6 @@
 # factory-sandbox
 
-Throwaway repo for exercising the software factory. Safe to break.
+Throwaway public repo for exercising the software factory. Safe to break.
 
 Run the tests: `python3 -m unittest discover -s tests -t .`
 
