@@ -1,5 +1,5 @@
-# Factory pilot repo (enrolled 2026-12-19, public). trust_level 1 (set by the owner): auto-merge only changes confined to low_risk_paths.
-version: 1
+# Factory pilot repo (public). trust_level 1 (set by the owner): only changes confined to low_risk_paths merge by themselves.
+version: 2
 trust_level: 1
 needs_docker: false
 commands:
@@ -7,14 +7,37 @@ commands:
 timeout_minutes: 30
 max_diff_lines: 600
 max_fix_attempts: 2
-low_risk_paths:            # set at the owner's direction, 2026-12-19 (the spec's example)
+low_risk_paths:            # set at the owner's direction, 2026-12-19
   - "docs/**"
   - "**/*.md"
   - "**/*.test.*"
-deploy:                    # Phase 8: Flux deploys main to the staging namespace
+deploy:                    # Flux deploys main to the staging namespace
   staging: true
   path: deploy/staging
-sessions:                  # interactive sessions (factory docs/design-sessions.md), enabled 2026-12-20 for S1
-  enabled: true
-  template: feature
-  turn_minutes: 60
+triggers:
+  - on: label
+    label: factory:ready
+    when: {label: factory:bootstrap}
+    start: bootstrap
+  - on: label
+    label: factory:ready
+    start: feature
+  - on: manual
+    start: session
+workflows:
+  session:                 # used instead of the shared one: turns of at most 60 minutes, as before
+    steps:
+      - uses: session
+        may_start: [deliver]
+        with: {template: feature, turn_minutes: 60}
+  deliver:                 # used instead of the shared one: with a syntax check and a security review
+    steps:
+      - uses: open-pr
+      - uses: merge-queue
+      - uses: conflicts
+      - uses: ci
+      - {id: syntax, run: "python3 -m compileall -q greet.py server.py tests"}
+      - uses: evidence
+      - uses: security-review
+      - uses: review
+      - uses: merge
