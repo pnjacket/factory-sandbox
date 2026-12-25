@@ -1,0 +1,1 @@
+Resolved README.md conflict: kept main's line, which already reads 'Throwaway public repo for exercising the software factory (Phase 4 onward)'. Tests: <sys>:0: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=0, laddr=('127.0.0.1', 27616)>
