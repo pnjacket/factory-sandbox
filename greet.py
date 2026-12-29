@@ -2,7 +2,12 @@ import os
 
 
 def greet(name: str) -> str:
-    return f"Hello, {name}!"
+    """Return a greeting for name.
+
+    >>> greet("Ada")
+    'Hello there, Ada!'
+    """
+    return f"Hello there, {name}!"
 
 
 def farewell(name: str) -> str:
