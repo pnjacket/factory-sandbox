@@ -1,4 +1,6 @@
+import os
 import unittest
+from unittest.mock import patch
 
 from greet import farewell, greet, welcome, where
 
@@ -14,7 +16,13 @@ class GreetTest(unittest.TestCase):
         self.assertEqual(welcome("factory"), "Welcome, factory!")
 
     def test_where(self):
-        self.assertEqual(where(), "local")
+        with patch.dict("os.environ", {"CI": "true"}):
+            self.assertEqual(where(), "ci")
+        with patch.dict("os.environ", {"CI": ""}):
+            self.assertEqual(where(), "local")
+        with patch.dict("os.environ"):
+            os.environ.pop("CI", None)
+            self.assertEqual(where(), "local")
 
 
 if __name__ == "__main__":
