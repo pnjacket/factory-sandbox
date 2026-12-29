@@ -2,7 +2,12 @@ import os
 
 
 def greet(name: str) -> str:
-    return f"Hello, {name}!"
+    """Return a greeting for name, ending with two exclamation marks.
+
+    >>> greet("Ada")
+    'Hello, Ada!!'
+    """
+    return f"Hello, {name}!!"
 
 
 def farewell(name: str) -> str:
