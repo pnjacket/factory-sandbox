@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from greet import farewell, good_night, greet, thanks, welcome, where
+from greet import cheers, farewell, good_night, greet, thanks, welcome, where
 
 
 class GreetTest(unittest.TestCase):
@@ -11,6 +11,9 @@ class GreetTest(unittest.TestCase):
 
     def test_farewell(self):
         self.assertEqual(farewell("factory"), "Goodbye, factory!")
+
+    def test_cheers(self):
+        self.assertEqual(cheers("Ada"), "Cheers, Ada!")
 
     def test_good_night(self):
         self.assertEqual(good_night("factory"), "Good night, factory!")
