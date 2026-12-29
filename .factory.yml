@@ -14,6 +14,7 @@ low_risk_paths:            # set at the owner's direction, 2026-12-19
 deploy:                    # Flux deploys main to the staging namespace
   staging: true
   path: deploy/staging
+engine: graph              # trial of the graph engine since 2026-12-29; the workflows are the factory's shipped graph templates
 triggers:
   - on: label
     label: factory:ready
@@ -21,23 +22,232 @@ triggers:
     start: bootstrap
   - on: label
     label: factory:ready
+    when: {label: "trial:session"}
+    start: session
+  - on: label
+    label: factory:ready
     start: feature
   - on: manual
     start: session
 workflows:
-  session:                 # used instead of the shared one: turns of at most 60 minutes, as before
-    steps:
-      - uses: session
-        may_start: [deliver]
-        with: {template: feature, turn_minutes: 60}
-  deliver:                 # used instead of the shared one: with a syntax check and a security review
-    steps:
-      - uses: open-pr
-      - uses: merge-queue
-      - uses: conflicts
-      - uses: ci
-      - {id: syntax, run: "python3 -m compileall -q greet.py server.py tests"}
-      - uses: evidence
-      - uses: security-review
-      - uses: review
-      - uses: merge
+  feature:
+    description: Build what the issue asks for, then deliver it.
+    start: implement
+    variables:
+      attempts: {type: int, default: 0}
+      conflicts_fixes: {type: int, default: 0}
+      evidence_fixes: {type: int, default: 0}
+      review_fixes: {type: int, default: 0}
+      ci_fixes: {type: int, default: 0}
+      ci_asked: {type: bool, default: false}
+    nodes:
+      implement:
+        kind: task
+        handler: implement
+        on_finish: ["if local.status == 'failed' set attempts = attempts + 1"]
+        edges: [{on: passed, to: deliver}, {on: problem, to: ask-implement}, {on: failed, to: cap-implement}]
+      cap-implement:
+        kind: condition
+        edges: [{when: "attempts < 2", to: implement}, {else: ask-implement}]
+      ask-implement:
+        kind: ask
+        question: The work on the issue did not end well.
+        choices: [{key: rerun, label: Run it again}, {key: leave, label: Leave it}]
+        on_finish: ["set attempts = 0"]
+        edges: [{on: rerun, to: implement}, {on: leave, to: end}]
+      deliver:
+        include: deliver
+        edges: [{on: done, to: end}]
+  deliver:
+    description: Open the pull request, check it, review it and merge it.
+    # Included by feature, bootstrap and session, which declare the same variables; it is judged inside them.
+    exits: [done]
+    start: open-pr
+    variables:
+      conflicts_fixes: {type: int, default: 0}
+      evidence_fixes: {type: int, default: 0}
+      review_fixes: {type: int, default: 0}
+      ci_fixes: {type: int, default: 0}
+      ci_asked: {type: bool, default: false}
+    nodes:
+      open-pr:
+        kind: task
+        handler: open-pr
+        edges: [{on: passed, to: conflicts}, {on: problem, to: ask-open-pr}, {on: failed, to: ask-open-pr}]
+      ask-open-pr:
+        kind: ask
+        question: The pull request was not opened.
+        choices: [{key: rerun, label: Run it again}, {key: leave, label: Leave it as it is}]
+        edges: [{on: rerun, to: open-pr}, {on: leave, to: exit:done}]
+      conflicts:
+        kind: task
+        handler: conflicts
+        edges: [{on: passed, to: evidence}, {on: problem, to: cap-conflicts}, {on: failed, to: ask-conflicts}]
+      cap-conflicts:
+        kind: condition
+        edges: [{when: "conflicts_fixes < 2", to: fix-conflicts}, {else: ask-conflicts}]
+      fix-conflicts:
+        kind: task
+        handler: fix
+        on_finish: ["set conflicts_fixes = conflicts_fixes + 1"]
+        edges: [{on: passed, to: conflicts}, {on: problem, to: ask-conflicts}, {on: failed, to: ask-conflicts}]
+      ask-conflicts:
+        kind: ask
+        question: The branch could not be brought up to date. Run it again, or go on without it?
+        choices: [{key: rerun, label: Run it again}, {key: waive, label: Go on without it}]
+        edges: [{on: rerun, to: conflicts}, {on: waive, to: evidence}]
+      evidence:
+        kind: task
+        handler: evidence
+        edges: [{on: passed, to: review}, {on: problem, to: cap-evidence}, {on: failed, to: ask-evidence}]
+      cap-evidence:
+        kind: condition
+        edges: [{when: "evidence_fixes < 2", to: fix-evidence}, {else: ask-evidence}]
+      fix-evidence:
+        kind: task
+        handler: fix
+        on_finish: ["set evidence_fixes = evidence_fixes + 1"]
+        edges: [{on: passed, to: conflicts}, {on: problem, to: ask-evidence}, {on: failed, to: ask-evidence}]
+      ask-evidence:
+        kind: ask
+        question: The evidence is missing or not enough. Run it again, or go on without it?
+        choices: [{key: rerun, label: Run it again}, {key: waive, label: Go on without it}]
+        edges: [{on: rerun, to: evidence}, {on: waive, to: review}]
+      review:
+        kind: task
+        handler: review
+        edges: [{on: passed, to: merge-queue}, {on: problem, to: cap-review}, {on: failed, to: ask-review}]
+      cap-review:
+        kind: condition
+        edges: [{when: "review_fixes < 2", to: fix-review}, {else: ask-review}]
+      fix-review:
+        kind: task
+        handler: fix
+        on_finish: ["set review_fixes = review_fixes + 1"]
+        edges: [{on: passed, to: conflicts}, {on: problem, to: ask-review}, {on: failed, to: ask-review}]
+      ask-review:
+        kind: ask
+        question: The review found problems. Run it again, or go on without it?
+        choices: [{key: rerun, label: Run it again}, {key: waive, label: Go on without it}]
+        edges: [{on: rerun, to: review}, {on: waive, to: merge-queue}]
+      merge-queue:
+        kind: task
+        handler: merge-queue
+        edges: [{on: passed, to: ci}, {on: problem, to: ask-merge-queue}, {on: failed, to: ask-merge-queue}]
+      ask-merge-queue:
+        kind: ask
+        question: The pull request cannot take its place in the line.
+        choices: [{key: rerun, label: Run it again}, {key: leave, label: Leave it as it is}]
+        edges: [{on: rerun, to: merge-queue}, {on: leave, to: exit:done}]
+      ci:
+        kind: task
+        handler: ci
+        on_finish: ["set ci_asked = local.code_asked"]
+        edges: [{on: passed, to: land}, {on: problem, to: cap-ci}, {on: failed, to: ask-ci}]
+      cap-ci:
+        kind: condition
+        edges: [{when: ci_asked, to: ask-ci}, {when: "ci_fixes < 2", to: fix-ci}, {else: ask-ci}]
+      fix-ci:
+        kind: task
+        handler: fix
+        on_finish: ["set ci_fixes = ci_fixes + 1"]
+        edges: [{on: passed, to: conflicts}, {on: problem, to: ask-ci}, {on: failed, to: ask-ci}]
+      ask-ci:
+        kind: ask
+        question: CI did not pass. If the run was lost, missing or skipped, look at the run and its runner on GitHub and start it again there before choosing "Run it again". Or go on without it?
+        choices: [{key: rerun, label: Run it again}, {key: waive, label: Go on without it}]
+        edges: [{on: rerun, to: ci}, {on: waive, to: land}]
+      land:
+        kind: merge
+        edges: [{on: passed, to: "exit:done"}, {on: problem, to: ask-land}, {on: failed, to: ask-land}]
+      ask-land:
+        kind: ask
+        question: The gate did not allow the merge.
+        choices: [{key: rerun, label: Run it again}, {key: leave, label: Leave it as it is}]
+        edges: [{on: rerun, to: merge-queue}, {on: leave, to: exit:done}]
+  bootstrap:
+    description: Add tests, CLAUDE.md and a CI proposal, then deliver them.
+    start: bootstrap
+    variables:
+      attempts: {type: int, default: 0}
+      conflicts_fixes: {type: int, default: 0}
+      evidence_fixes: {type: int, default: 0}
+      review_fixes: {type: int, default: 0}
+      ci_fixes: {type: int, default: 0}
+      ci_asked: {type: bool, default: false}
+    nodes:
+      bootstrap:
+        kind: task
+        handler: bootstrap
+        on_finish: ["if local.status == 'failed' set attempts = attempts + 1"]
+        edges: [{on: passed, to: deliver}, {on: problem, to: ask-bootstrap}, {on: failed, to: cap-bootstrap}]
+      cap-bootstrap:
+        kind: condition
+        edges: [{when: "attempts < 2", to: bootstrap}, {else: ask-bootstrap}]
+      ask-bootstrap:
+        kind: ask
+        question: The bootstrap did not end well.
+        choices: [{key: rerun, label: Run it again}, {key: leave, label: Leave it}]
+        on_finish: ["set attempts = 0"]
+        edges: [{on: rerun, to: bootstrap}, {on: leave, to: end}]
+      deliver:
+        include: deliver
+        edges: [{on: done, to: end}]
+  plan:
+    description: Turn a spec into issues.
+    start: plan
+    variables:
+      attempts: {type: int, default: 0}
+    nodes:
+      plan:
+        kind: task
+        handler: plan
+        on_finish: ["if local.status == 'failed' set attempts = attempts + 1"]
+        edges: [{on: passed, to: end}, {on: problem, to: ask-plan}, {on: failed, to: cap-plan}]
+      cap-plan:
+        kind: condition
+        edges: [{when: "attempts < 2", to: plan}, {else: ask-plan}]
+      ask-plan:
+        kind: ask
+        question: The plan did not end well.
+        choices: [{key: rerun, label: Run it again}, {key: leave, label: Leave it}]
+        on_finish: ["set attempts = 0"]
+        edges: [{on: rerun, to: plan}, {on: leave, to: end}]
+  session:
+    description: Work with Claude in a conversation, then deliver when the owner agrees.
+    start: session
+    variables:
+      conflicts_fixes: {type: int, default: 0}
+      evidence_fixes: {type: int, default: 0}
+      review_fixes: {type: int, default: 0}
+      ci_fixes: {type: int, default: 0}
+      ci_asked: {type: bool, default: false}
+    nodes:
+      session:
+        kind: task
+        handler: session
+        edges: [{on: passed, to: pushed}, {on: problem, to: ask-session}, {on: failed, to: ask-session}]
+      pushed:
+        kind: condition
+        edges: [{when: item.has_branch && item.deliver_asked, to: ask-deliver}, {else: end}]
+      ask-deliver:
+        kind: ask
+        question: The session ended. Deliver what it pushed?
+        choices: [{key: deliver, label: Deliver it}, {key: leave, label: Leave it}]
+        edges: [{on: deliver, to: deliver}, {on: leave, to: end}]
+      ask-session:
+        kind: ask
+        question: The session did not end well.
+        choices: [{key: rerun, label: Open it again}, {key: leave, label: Leave it}]
+        edges: [{on: rerun, to: session}, {on: leave, to: end}]
+      deliver:
+        include: deliver
+        edges: [{on: done, to: end}]
+  sweep:
+    description: Look for upkeep work and file issues.
+    start: sweep
+    nodes:
+      sweep:
+        kind: task
+        handler: sweep
+        edges: [{on: passed, to: end}, {on: problem, to: end}, {on: failed, to: end}]
