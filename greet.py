@@ -5,9 +5,9 @@ def greet(name: str) -> str:
     """Return a greeting for name.
 
     >>> greet("Ada")
-    'Hello there, Ada!'
+    'Hello there, Ada!!'
     """
-    return f"Hello there, {name}!"
+    return f"Hello there, {name}!!"
 
 
 def farewell(name: str) -> str:
