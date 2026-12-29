@@ -40,6 +40,7 @@ workflows:
       review_fixes: {type: int, default: 0}
       ci_fixes: {type: int, default: 0}
       ci_asked: {type: bool, default: false}
+      queue_conflict: {type: bool, default: false}
     nodes:
       implement:
         kind: task
@@ -69,6 +70,7 @@ workflows:
       review_fixes: {type: int, default: 0}
       ci_fixes: {type: int, default: 0}
       ci_asked: {type: bool, default: false}
+      queue_conflict: {type: bool, default: false}
     nodes:
       open-pr:
         kind: task
@@ -133,7 +135,11 @@ workflows:
       merge-queue:
         kind: task
         handler: merge-queue
-        edges: [{on: passed, to: ci}, {on: problem, to: ask-merge-queue}, {on: failed, to: ask-merge-queue}]
+        on_finish: ["set queue_conflict = local.code_conflict"]
+        edges: [{on: passed, to: ci}, {on: problem, to: queue-problem}, {on: failed, to: ask-merge-queue}]
+      queue-problem:
+        kind: condition
+        edges: [{when: queue_conflict, to: conflicts}, {else: ask-merge-queue}]
       ask-merge-queue:
         kind: ask
         question: The pull request cannot take its place in the line.
@@ -156,10 +162,19 @@ workflows:
         kind: ask
         question: CI did not pass. If the run was lost, missing or skipped, look at the run and its runner on GitHub and start it again there before choosing "Run it again". Or go on without it?
         choices: [{key: rerun, label: Run it again}, {key: waive, label: Go on without it}]
-        edges: [{on: rerun, to: ci}, {on: waive, to: land}]
+        edges: [{on: rerun, to: merge-queue}, {on: waive, to: queue-land}]
+      queue-land:
+        kind: task
+        handler: merge-queue
+        on_finish: ["set queue_conflict = local.code_conflict"]
+        edges: [{on: passed, to: land}, {on: problem, to: queue-problem}, {on: failed, to: ask-merge-queue}]
       land:
         kind: merge
-        edges: [{on: passed, to: "exit:done"}, {on: problem, to: ask-land}, {on: failed, to: ask-land}]
+        on_finish: ["set queue_conflict = local.code_conflict"]
+        edges: [{on: passed, to: "exit:done"}, {on: problem, to: land-problem}, {on: failed, to: ask-land}]
+      land-problem:
+        kind: condition
+        edges: [{when: queue_conflict, to: conflicts}, {else: ask-land}]
       ask-land:
         kind: ask
         question: The gate did not allow the merge.
@@ -175,6 +190,7 @@ workflows:
       review_fixes: {type: int, default: 0}
       ci_fixes: {type: int, default: 0}
       ci_asked: {type: bool, default: false}
+      queue_conflict: {type: bool, default: false}
     nodes:
       bootstrap:
         kind: task
@@ -222,6 +238,7 @@ workflows:
       review_fixes: {type: int, default: 0}
       ci_fixes: {type: int, default: 0}
       ci_asked: {type: bool, default: false}
+      queue_conflict: {type: bool, default: false}
     nodes:
       session:
         kind: task
