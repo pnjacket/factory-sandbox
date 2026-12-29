@@ -1,3 +1,6 @@
+import os
+
+
 def greet(name: str) -> str:
     return f"Hello, {name}!"
 
@@ -18,3 +21,8 @@ def welcome(name: str) -> str:
     'Welcome, Ada!'
     """
     return f"Welcome, {name}!"
+
+
+def where() -> str:
+    """Return "ci" when the CI environment variable is set and not empty, else "local"."""
+    return "ci" if os.environ.get("CI") else "local"

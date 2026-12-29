@@ -1,6 +1,6 @@
 import unittest
 
-from greet import farewell, greet, welcome
+from greet import farewell, greet, welcome, where
 
 
 class GreetTest(unittest.TestCase):
@@ -12,6 +12,9 @@ class GreetTest(unittest.TestCase):
 
     def test_welcome(self):
         self.assertEqual(welcome("factory"), "Welcome, factory!")
+
+    def test_where(self):
+        self.assertEqual(where(), "local")
 
 
 if __name__ == "__main__":
