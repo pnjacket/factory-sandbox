@@ -28,6 +28,15 @@ def welcome(name: str) -> str:
     return f"Welcome, {name}!"
 
 
+def thanks(name: str) -> str:
+    """Return a thank-you message for name.
+
+    >>> thanks("Ada")
+    'Thank you, Ada!'
+    """
+    return f"Thank you, {name}!"
+
+
 def where() -> str:
     """Return "ci" when the CI environment variable is set and not empty, else "local"."""
     return "ci" if os.environ.get("CI") else "local"
