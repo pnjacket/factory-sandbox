@@ -1,0 +1,1 @@
+Replaced .factory.yml with the owner's text from the issue comment. No YAML parser or factory validator is available here (PyYAML missing), so the file was not validated locally. No tests run (config only).
