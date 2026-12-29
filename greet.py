@@ -19,6 +19,15 @@ def farewell(name: str) -> str:
     return f"Goodbye, {name}!"
 
 
+def good_night(name: str) -> str:
+    """Return a good-night message for name.
+
+    >>> good_night("Ada")
+    'Good night, Ada!'
+    """
+    return f"Good night, {name}!"
+
+
 def thanks(name: str) -> str:
     """Return a thank-you message for name.
 
