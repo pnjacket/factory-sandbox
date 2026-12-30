@@ -10,3 +10,11 @@ Every greeting function in `greet.py` takes a `name` and returns a string.
 - `welcome(name)` returns `Welcome, <name>!`.
 - `congratulate(name)` returns `Congratulations, <name>!`.
 - `good_luck(name)` returns `Good luck, <name>!`.
+
+## Example
+
+```python
+>>> from greet import greet
+>>> greet("Ada")
+'Hi there, Ada!!'
+```
