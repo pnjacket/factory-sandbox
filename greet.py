@@ -73,6 +73,15 @@ def good_luck(name: str) -> str:
     return f"Good luck, {name}!"
 
 
+def get_well(name: str) -> str:
+    """Return a get-well message for name.
+
+    >>> get_well("Ada")
+    'Get well soon, Ada!'
+    """
+    return f"Get well soon, {name}!"
+
+
 def where() -> str:
     """Return "ci" when the CI environment variable is set and not empty, else "local"."""
     return "ci" if os.environ.get("CI") else "local"
