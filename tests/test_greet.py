@@ -46,7 +46,7 @@ class GreetTest(unittest.TestCase):
         self.assertEqual(thanks(None), "Thank you, None!")
 
     def test_where_any_nonempty_value_is_ci(self):
-        # Looks like a bug: "0" and "false" also count as CI.
+        # where() documents "set and not empty", so "0" and "false" count as CI.
         for value in ("0", "false"):
             with patch.dict("os.environ", {"CI": value}):
                 self.assertEqual(where(), "ci")

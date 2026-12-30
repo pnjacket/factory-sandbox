@@ -5,7 +5,7 @@ Tiny Python (standard library only, no dependencies) pilot repo for the software
 ## Layout
 - `greet.py`, `server.py`: the program (the Dockerfile copies only these and `README.md`)
 - `tests/`: unittest tests (`test_greet.py`, `test_server.py`; the server tests use an ephemeral local port)
-- `docs/`, `specs/`: greeting docs and specs; `deploy/staging`: Flux manifests
+- `docs/`, `specs/`: greeting docs and specs; `deploy/staging`: Helm chart that Flux deploys to staging
 - `.github/workflows/ci.yml`: runs the tests on PRs and main; `.factory.yml`: factory config
 
 ## Commands

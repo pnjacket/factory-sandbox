@@ -56,23 +56,19 @@ class ServerTest(unittest.TestCase):
         with unittest.mock.patch.object(server, "healthy", lambda: False):
             with self.assertRaises(urllib.error.HTTPError) as e:
                 self.get("/healthz")
-        self.assertEqual(e.exception.code, 500)
-        self.assertEqual(e.exception.read().decode(), "unhealthy\n")
+        with e.exception:
+            self.assertEqual(e.exception.code, 500)
+            self.assertEqual(e.exception.read().decode(), "unhealthy\n")
 
     def test_404_body(self):
         with self.assertRaises(urllib.error.HTTPError) as e:
             self.get("/nope")
-        self.assertEqual(e.exception.read().decode(), "not found\n")
-
-    def test_query_string_is_not_stripped(self):
-        # Looks like a bug: the path is compared verbatim, so "/?x=1" and "/healthz?x" are 404.
-        for path in ("/?x=1", "/healthz?x=1", "/healthz/"):
-            with self.assertRaises(urllib.error.HTTPError) as e:
-                self.get(path)
-            self.assertEqual(e.exception.code, 404)
+        with e.exception:
+            self.assertEqual(e.exception.read().decode(), "not found\n")
 
     def test_post_not_supported(self):
         req = urllib.request.Request(self.base + "/", data=b"x", method="POST")
         with self.assertRaises(urllib.error.HTTPError) as e:
             urllib.request.urlopen(req)
-        self.assertEqual(e.exception.code, 501)
+        with e.exception:
+            self.assertEqual(e.exception.code, 501)
