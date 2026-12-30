@@ -39,6 +39,18 @@ class GreetTest(unittest.TestCase):
             os.environ.pop("CI", None)
             self.assertEqual(where(), "local")
 
+    def test_names_are_not_validated(self):
+        # Pinned as is: no stripping, escaping or type check.
+        self.assertEqual(greet(""), "Hi there, !!")
+        self.assertEqual(welcome(" a "), "Welcome,  a !")
+        self.assertEqual(thanks(None), "Thank you, None!")
+
+    def test_where_any_nonempty_value_is_ci(self):
+        # Looks like a bug: "0" and "false" also count as CI.
+        for value in ("0", "false"):
+            with patch.dict("os.environ", {"CI": value}):
+                self.assertEqual(where(), "ci")
+
 
 if __name__ == "__main__":
     unittest.main()
