@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from greet import cheers, congratulate, farewell, good_night, greet, thanks, welcome, where
+from greet import cheers, congratulate, farewell, good_luck, good_night, greet, thanks, welcome, where
 
 
 class GreetTest(unittest.TestCase):
@@ -26,6 +26,9 @@ class GreetTest(unittest.TestCase):
 
     def test_congratulate(self):
         self.assertEqual(congratulate("Ada"), "Congratulations, Ada!")
+
+    def test_good_luck(self):
+        self.assertEqual(good_luck("Ada"), "Good luck, Ada!")
 
     def test_where(self):
         with patch.dict("os.environ", {"CI": "true"}):

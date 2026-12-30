@@ -64,6 +64,15 @@ def congratulate(name: str) -> str:
     return f"Congratulations, {name}!"
 
 
+def good_luck(name: str) -> str:
+    """Return a good-luck message for name.
+
+    >>> good_luck("Ada")
+    'Good luck, Ada!'
+    """
+    return f"Good luck, {name}!"
+
+
 def where() -> str:
     """Return "ci" when the CI environment variable is set and not empty, else "local"."""
     return "ci" if os.environ.get("CI") else "local"
