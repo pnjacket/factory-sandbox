@@ -4,7 +4,7 @@ trust_level: 1
 needs_docker: false
 commands:
   test: "python3 -m unittest discover -s tests -t ."
-timeout_minutes: 30
+timeout_minutes: 5
 max_diff_lines: 600
 max_fix_attempts: 2
 evidence:
