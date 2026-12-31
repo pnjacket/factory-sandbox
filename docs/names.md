@@ -11,3 +11,5 @@ For example:
 ```
 
 The spaces and the lower case of the name come back unchanged.
+
+An empty name is used as it is, too.
