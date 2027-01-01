@@ -1,3 +1,3 @@
 # Motto
 
-Motto: kind greetings are good greetings.
+Motto: plain greetings are the best greetings.
