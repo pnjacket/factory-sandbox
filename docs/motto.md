@@ -1,3 +1,3 @@
 # Motto
 
-Motto: plain greetings are the best greetings and always friendly.
+Motto: warm greetings are the best greetings and always friendly.
