@@ -2,12 +2,18 @@
 name: ci
 on:
   pull_request:
-  push:
     branches: [main]
+  push:
+    branches: [main, trial-auto, "factory-ci/**"]
 permissions:
   contents: read
+# A newer commit on a branch cancels the older run; the deletion of a branch runs no job.
+concurrency:
+  group: ci-${{ github.event.deleted && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   test:
+    if: ${{ !github.event.deleted }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -21,5 +27,15 @@ jobs:
         run: |
           if [[ "$HEAD_REF" == *always-fail-ci* ]]; then
             echo "::error title=fix-loop fixture::CI is configured to fail on branches containing always-fail-ci (factory fix-loop test)"
+            exit 1
+          fi
+      # Trial of the merge queue: the full CI of the front takes a few minutes, as in a larger repository.
+      - name: long CI
+        if: startsWith(github.ref, 'refs/heads/factory-ci/')
+        run: sleep 240
+      - name: first-failure fixture
+        run: |
+          if [ -f docs/ci-once.md ] && ! grep -q '^Checked by CI$' docs/ci-once.md; then
+            echo "::error title=first-failure fixture::docs/ci-once.md must have the line: Checked by CI"
             exit 1
           fi
