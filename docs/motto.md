@@ -1,3 +1,3 @@
 # Motto
 
-Motto: short greetings are good greetings and always friendly.
+Motto: brief greetings are good greetings and always friendly.
